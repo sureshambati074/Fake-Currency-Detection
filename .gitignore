@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+config.env
+
+# Original and cleaned datasets
+data/
+data_clean/
+
+# Training cache
+.keras/
+.ipynb_checkpoints/
