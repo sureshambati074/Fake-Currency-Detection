@@ -1,138 +1,136 @@
-# Currency Note Authenticity Verification System
+# Fake Currency Detection Using Deep Learning
 
-A deep learning-powered system for verifying the authenticity of currency notes using computer vision and neural networks.
+A deep learning-based web application that classifies Indian currency images as **Genuine** or **Counterfeit** using MobileNetV2 and Streamlit.
 
-## Project Overview
+## 🚀 Live Demo
 
-This project implements a currency note authentication system that can classify currency notes as either genuine or counterfeit based on image analysis. The system uses a deep convolutional neural network (CNN) built with TensorFlow and provides a user-friendly web interface built with Streamlit.
+[Open Fake Currency Detection App](https://sureshambati074-fake-currency-detection-app-qkmkac.streamlit.app/)
 
-## Features
+## 📌 Project Overview
 
-- Deep learning-based image classification
-- Transfer learning using MobileNetV2 architecture
-- Data augmentation for robust training
-- Interactive web interface for real-time predictions
-- Detailed model performance metrics and visualizations
+This project uses transfer learning with MobileNetV2 to classify uploaded Indian currency images into two categories:
 
-## Dataset Requirements
+- Genuine
+- Counterfeit
 
-For training the model, you'll need a dataset with the following structure:
+Users can upload an image through a Streamlit interface and receive a model prediction with a confidence score.
 
+## 🛠️ Technologies Used
+
+- Python
+- TensorFlow
+- Keras
+- MobileNetV2
+- Streamlit
+- NumPy
+- Pillow
+- Scikit-learn
+
+## 🧠 Model Details
+
+| Parameter | Value |
+|---|---|
+| Model architecture | MobileNetV2 |
+| Learning approach | Transfer Learning |
+| Image size | 160 × 160 |
+| Number of classes | 2 |
+| Batch size | 4 |
+| Maximum epochs | 8 |
+| Dataset images | 3,960 originally |
+| Test images | 664 |
+
+## 📊 Model Performance
+
+The model achieved **89.31% test accuracy** on the prepared test dataset.
+
+| Metric | Counterfeit | Genuine |
+|---|---:|---:|
+| Precision | 93% | 86% |
+| Recall | 85% | 93% |
+| F1-score | 89% | 90% |
+
+### Confusion Matrix
+
+| Actual / Predicted | Counterfeit | Genuine |
+|---|---:|---:|
+| Counterfeit | 283 | 49 |
+| Genuine | 22 | 310 |
+
+## 📂 Project Structure
+
+```text
+Fake-Currency-Detection/
+│
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── models/
+│   └── currency_classifier.keras
+│
+└── src/
+    └── train.py
 ```
-data/
-├── train/
-│   ├── genuine/
-│   │   └── [genuine note images]
-│   └── counterfeit/
-│       └── [counterfeit note images]
-├── valid/
-│   ├── genuine/
-│   │   └── [genuine note images]
-│   └── counterfeit/
-│       └── [counterfeit note images]
-└── test/
-    ├── genuine/
-    │   └── [genuine note images]
-    └── counterfeit/
-        └── [counterfeit note images]
+
+The dataset is excluded from the GitHub repository.
+
+## ⚙️ Installation and Execution
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sureshambati074/Fake-Currency-Detection.git
 ```
 
-### Dataset Recommendations
+### 2. Open the project folder
 
-1. **Image Requirements**:
-   - Minimum resolution: 224x224 pixels
-   - Format: JPG or PNG
-   - Clear, well-lit images
-   - Various angles and conditions
+```bash
+cd Fake-Currency-Detection
+```
 
-2. **Data Distribution**:
-   - Recommended minimum: 1000 images per class
-   - Balanced class distribution
-   - 70/15/15 split for train/validation/test
+### 3. Create a virtual environment
 
-3. **Augmentation Techniques**:
-   - Rotation (±20 degrees)
-   - Width/height shift
-   - Shear transformation
-   - Zoom variation
-   - Horizontal flip
-   - Brightness adjustment
+```bash
+python -m venv venv
+```
 
-## Installation
+### 4. Activate the environment
 
-Install dependencies:
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 5. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-## Model Training
-
-To train the model:
+### 6. Run the application
 
 ```bash
-python src/train.py --train_dir data/train --valid_dir data/valid --test_dir data/test
-
-### Training Parameters
-
-- `--train_dir`: Path to training data directory
-- `--valid_dir`: Path to validation data directory
-- `--test_dir`: Path to test data directory
-- `--model_path`: Path to save trained model (default: models/currency_classifier.h5)
-- `--batch_size`: Batch size for training (default: 32)
-- `--epochs`: Number of initial training epochs (default: 50)
-- `--fine_tune_epochs`: Number of fine-tuning epochs (default: 20)
-- `--learning_rate`: Initial learning rate (default: 0.001)
-- `--use_class_weights`: Flag to use class weights for imbalanced data
-
-## Running the Web Application
-
-To start the web interface:
-
-```bash
-python app.py
+streamlit run app.py
 ```
 
-The application will be available at `http://localhost:8000`.
+Open the local URL displayed in the terminal.
 
-## Model Architecture
+## 🔍 Application Features
 
-The system uses a MobileNetV2-based architecture with the following modifications:
+- Upload Indian currency images.
+- Deep learning-based image classification.
+- Genuine or counterfeit prediction.
+- Model confidence score.
+- Interactive Streamlit interface.
 
-1. Base Model: Pre-trained MobileNetV2
-2. Additional Layers:
-   - Global Average Pooling
-   - Dense (1024 units) with ReLU
-   - Dropout (0.5)
-   - Dense (512 units) with ReLU
-   - Dropout (0.3)
-   - Output Dense (1 unit) with Sigmoid
+## ⚠️ Disclaimer
 
-## Performance Metrics
+This project is an educational prototype developed for deep learning experimentation. Its predictions are based on the training dataset and are not a reliable or certified method of authenticating banknotes. It should not be used for financial decisions.
 
-The model's performance is evaluated using:
+## 👨‍💻 Author
 
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
+**Suresh Ambati**
 
-Training history and metrics are saved as visualizations in the project directory.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-- TensorFlow team for the MobileNetV2 implementation
-- Streamlit team for the web application framework
-- The computer vision community for various best practices and insights
-
-## Contact
-
-For any queries or suggestions, please open an issue in the repository.
+GitHub: [sureshambati074](https://github.com/sureshambati074)
