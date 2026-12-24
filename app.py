@@ -3,7 +3,7 @@ import streamlit as st
 import tensorflow as tf
 import numpy as np
 from PIL import Image
-from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+import os
 
 # ==========================================
 # PAGE CONFIGURATION
@@ -168,7 +168,6 @@ div[data-testid="stMetricValue"] {
 .stCaption {
     color: #68778D !important;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -178,7 +177,9 @@ div[data-testid="stMetricValue"] {
 # ==========================================
 
 MODEL_PATH = "models/currency_classifier.keras"
+
 IMAGE_SIZE = (160, 160)
+
 CLASS_NAMES = ["Counterfeit", "Genuine"]
 
 
@@ -188,6 +189,12 @@ CLASS_NAMES = ["Counterfeit", "Genuine"]
 
 @st.cache_resource
 def load_model():
+
+    if not os.path.exists(MODEL_PATH):
+        raise FileNotFoundError(
+            f"Model file not found: {MODEL_PATH}"
+        )
+
     return tf.keras.models.load_model(MODEL_PATH)
 
 
@@ -200,16 +207,41 @@ def predict_currency(image, model):
     image = image.convert("RGB")
     image = image.resize(IMAGE_SIZE)
 
-    image_array = np.array(image, dtype=np.float32)
-    image_array = np.expand_dims(image_array, axis=0)
-    image_array = preprocess_input(image_array)
+    image_array = np.array(
+        image,
+        dtype=np.float32
+    )
 
-    prediction = model.predict(image_array, verbose=0)[0]
+    image_array = np.expand_dims(
+        image_array,
+        axis=0
+    )
 
-    predicted_index = int(np.argmax(prediction))
-    confidence = float(prediction[predicted_index]) * 100
+    # IMPORTANT:
+    # preprocess_input is already included
+    # inside the trained model.
+    # Therefore, do not preprocess again here.
 
-    return CLASS_NAMES[predicted_index], confidence
+    prediction = model.predict(
+        image_array,
+        verbose=0
+    )[0][0]
+
+    # Sigmoid output:
+    # 0 = Counterfeit
+    # 1 = Genuine
+
+    if prediction >= 0.5:
+
+        result = "Genuine"
+        confidence = float(prediction) * 100
+
+    else:
+
+        result = "Counterfeit"
+        confidence = (1 - float(prediction)) * 100
+
+    return result, confidence
 
 
 # ==========================================
@@ -269,7 +301,10 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# Overview metrics
+
+# ==========================================
+# OVERVIEW METRICS
+# ==========================================
 
 c1, c2, c3 = st.columns(3)
 
@@ -278,6 +313,7 @@ c2.metric("Classification Classes", "2")
 c3.metric("Input Resolution", "160 × 160")
 
 st.divider()
+
 
 # ==========================================
 # IMAGE UPLOAD AND PREVIEW
@@ -300,21 +336,31 @@ with left_col:
         "with the currency note visible."
     )
 
+
 with right_col:
 
     if uploaded_file is not None:
 
-        image = Image.open(uploaded_file)
+        try:
 
-        st.markdown("### Image Preview")
+            image = Image.open(uploaded_file)
 
-        st.image(
-            image,
-            caption="Uploaded Currency Image",
-            use_container_width=True
-        )
+            st.markdown("### Image Preview")
+
+            st.image(
+                image,
+                caption="Uploaded Currency Image",
+                use_container_width=True
+            )
+
+        except Exception:
+
+            st.error("Unable to read the uploaded image.")
+            image = None
 
     else:
+
+        image = None
 
         st.markdown("### Image Preview")
 
@@ -340,7 +386,7 @@ with right_col:
 # CURRENCY PREDICTION
 # ==========================================
 
-if uploaded_file is not None:
+if uploaded_file is not None and image is not None:
 
     st.divider()
 
@@ -354,7 +400,9 @@ if uploaded_file is not None:
 
         try:
 
-            with st.spinner("Loading model and analyzing image..."):
+            with st.spinner(
+                "Loading model and analyzing image..."
+            ):
 
                 model = load_model()
 
@@ -371,11 +419,15 @@ if uploaded_file is not None:
 
                 if result == "Genuine":
 
-                    st.success("Model Prediction: Genuine")
+                    st.success(
+                        "Model Prediction: Genuine"
+                    )
 
                 else:
 
-                    st.error("Model Prediction: Counterfeit")
+                    st.error(
+                        "Model Prediction: Counterfeit"
+                    )
 
             with confidence_col:
 
@@ -389,13 +441,15 @@ if uploaded_file is not None:
             )
 
             st.caption(
-                "Confidence is the model's predicted class score, "
-                "not a verified probability of authenticity."
+                "Confidence represents the model's predicted class score. "
+                "It is not a verified probability of authenticity."
             )
 
         except Exception as error:
 
-            st.error(f"Prediction failed: {error}")
+            st.error(
+                f"Prediction failed: {error}"
+            )
 
 
 # ==========================================
