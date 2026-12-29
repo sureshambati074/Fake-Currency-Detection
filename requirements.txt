@@ -1,6 +1,6 @@
 tensorflow==2.22.1
-numpy==2.3.0
-numpy>=1.21.0
+numpy>=1.26,<2.4
+opencv-python>=4.6.0
 pandas>=1.4.0
 scikit-learn>=1.0.0
 matplotlib>=3.5.0
@@ -13,3 +13,4 @@ python-multipart>=0.0.5
 aiofiles>=0.7.0
 python-jose[cryptography]>=3.3.0
 passlib[bcrypt]>=1.7.4
+streamlit
